@@ -17,13 +17,13 @@ A worked DNA example: cart, order, payment authorization, refund, and who can ap
 | --- | --- |
 | `dna/structure/commerce.json` | structure/v1 domain |
 | `dna/structure/fulfilment.json` | structure/v1 domain |
-| `dna/structure/organization.access.json` | structure/v1 domain |
 | `dna/structure/parties.json` | structure/v1 domain |
 | `dna/structure/payments.json` | structure/v1 domain |
-| `dna/structure/workspace.access.json` | structure/v1 domain |
 | `dna/behaviour/commerce.behaviour.json` | behaviour/v1: actions, workflows and policies |
 | `dna/behaviour/fulfilment.behaviour.json` | behaviour/v1: actions, workflows and policies |
 | `dna/behaviour/payments.behaviour.json` | behaviour/v1: actions, workflows and policies |
+| `dna/access/organization.access.json` | access/v1: groups, policies and defaults for an organization or workspace |
+| `dna/access/workspace.access.json` | access/v1: groups, policies and defaults for an organization or workspace |
 | `.mcp.json` | The remote DNA MCP server, with environment references only |
 | `AGENTS.md` | The rule that sends an agent to DNA before it changes these rules |
 

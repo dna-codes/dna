@@ -15,12 +15,12 @@ A worked DNA example: loan application, underwriting, approval authority, condit
 
 | Path | What |
 | --- | --- |
-| `dna/structure/organization.access.json` | structure/v1 domain |
 | `dna/structure/origination.json` | structure/v1 domain |
 | `dna/structure/parties.json` | structure/v1 domain |
 | `dna/structure/property.json` | structure/v1 domain |
-| `dna/structure/workspace.access.json` | structure/v1 domain |
 | `dna/behaviour/origination.behaviour.json` | behaviour/v1: actions, workflows and policies |
+| `dna/access/organization.access.json` | access/v1: groups, policies and defaults for an organization or workspace |
+| `dna/access/workspace.access.json` | access/v1: groups, policies and defaults for an organization or workspace |
 | `.mcp.json` | The remote DNA MCP server, with environment references only |
 | `AGENTS.md` | The rule that sends an agent to DNA before it changes these rules |
 
