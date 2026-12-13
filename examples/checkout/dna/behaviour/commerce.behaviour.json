@@ -6,21 +6,13 @@
   "domain": "commerce",
   "uses": ["payments-behaviour", "fulfilment-behaviour"],
   "roles": [
-    {
-      "id": "shopper",
-      "name": "Shopper",
-      "description": "A person buying from the store."
-    },
+    { "id": "shopper", "name": "Shopper", "description": "A person buying from the store." },
     {
       "id": "payment-processor",
       "name": "Payment processor",
       "description": "The outside firm that authorizes and settles card payments."
     },
-    {
-      "id": "merchant",
-      "name": "Merchant",
-      "description": "The store that sells, ships and refunds the order."
-    }
+    { "id": "merchant", "name": "Merchant", "description": "The store that sells, ships and refunds the order." }
   ],
   "actions": [
     {
@@ -43,7 +35,14 @@
       "input": [
         { "name": "shipTo", "type": "reference", "entity": "address" },
         { "name": "billTo", "type": "reference", "entity": "address" },
-        { "name": "giftMessage", "type": "string", "required": false }
+        { "name": "giftMessage", "type": "string", "required": false },
+        {
+          "name": "payer",
+          "type": "reference",
+          "entity": ["parties/person", "parties/organization"],
+          "required": false,
+          "description": "Who pays, when it is not the shopper: { entity, id } naming a person or a company."
+        }
       ],
       "output": [{ "name": "order", "type": "reference", "entity": "order" }],
       "transition": { "from": ["open"], "to": "checked-out" }
@@ -61,10 +60,7 @@
       "name": "Quote",
       "description": "Read the amount and currency an order will be charged. Called on every page view of the order.",
       "readOnly": true,
-      "output": [
-        { "name": "amount", "type": "number" },
-        { "name": "currency", "type": "string" }
-      ]
+      "output": [{ "name": "amount", "type": "number" }, { "name": "currency", "type": "string" }]
     },
     {
       "id": "accept",
@@ -96,6 +92,40 @@
       "description": "Record a promotion code on an order. It moves no state.",
       "actors": ["shopper"],
       "input": [{ "name": "couponCode", "type": "string" }]
+    },
+    {
+      "id": "request-return",
+      "entity": "return",
+      "name": "Request return",
+      "description": "Ask to send goods back from an order, with a line for each variant and quantity. The return and its lines are created in one act.",
+      "input": [
+        { "name": "order", "type": "reference", "entity": "order" },
+        { "name": "reason", "type": "string", "required": false },
+        {
+          "name": "lines",
+          "type": "reference",
+          "entity": "return-line",
+          "many": true,
+          "description": "The goods to send back, one object per variant: its variant and quantity."
+        }
+      ],
+      "output": [
+        {
+          "name": "lines",
+          "type": "reference",
+          "entity": "return-line",
+          "many": true,
+          "description": "The lines the return holds."
+        }
+      ],
+      "transition": { "to": "requested" }
+    },
+    {
+      "id": "receive-return",
+      "entity": "return",
+      "name": "Receive return",
+      "description": "Record that the returned goods arrived.",
+      "transition": { "from": ["requested"], "to": "received" }
     }
   ],
   "operations": [
@@ -175,6 +205,28 @@
       "description": "The merchant releases the authorization of a cancelled order.",
       "action": "payments-behaviour/void",
       "actor": "merchant"
+    },
+    {
+      "id": "merchant-cancels-out-of-stock",
+      "name": "Merchant cancels out of stock",
+      "description": "The merchant cancels an order it cannot fill, and the reason is always out of stock.",
+      "action": "cancel",
+      "actor": "merchant",
+      "with": { "reason": "out of stock" }
+    },
+    {
+      "id": "shopper-requests-return",
+      "name": "Shopper requests return",
+      "description": "The shopper asks to send goods back.",
+      "action": "request-return",
+      "actor": "shopper"
+    },
+    {
+      "id": "merchant-receives-return",
+      "name": "Merchant receives return",
+      "description": "The merchant records the returned goods.",
+      "action": "receive-return",
+      "actor": "merchant"
     }
   ],
   "workflows": [
@@ -229,20 +281,14 @@
           "id": "accepting",
           "name": "Accept order",
           "operations": ["merchant-accepts", "shopper-cancels"],
-          "transitions": [
-            { "on": "merchant-accepts", "to": "shipping" },
-            { "on": "shopper-cancels", "to": "voiding" }
-          ]
+          "transitions": [{ "on": "merchant-accepts", "to": "shipping" }, { "on": "shopper-cancels", "to": "voiding" }]
         },
         {
           "id": "shipping",
           "name": "Ship order",
           "within": "P2D",
           "operations": ["merchant-ships", "shopper-cancels"],
-          "transitions": [
-            { "on": "merchant-ships", "to": "capturing" },
-            { "on": "shopper-cancels", "to": "voiding" }
-          ]
+          "transitions": [{ "on": "merchant-ships", "to": "capturing" }, { "on": "shopper-cancels", "to": "voiding" }]
         },
         {
           "id": "capturing",
@@ -306,7 +352,11 @@
       "description": "A shopper may apply a coupon only to an order they placed.",
       "target": "commerce/order",
       "actions": ["apply-coupon"],
-      "when": { "related": "commerce/shopper-places-order", "from": { "subject": "actor" }, "to": { "subject": "target" } },
+      "when": {
+        "related": "commerce/shopper-places-order",
+        "from": { "subject": "actor" },
+        "to": { "subject": "target" }
+      },
       "effect": { "effect": "allow" }
     }
   ],

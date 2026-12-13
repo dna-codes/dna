@@ -26,6 +26,17 @@
     "target": {
       "$ref": "#/$defs/party",
       "description": "What it is performed on. Defaults to the Action's entity."
+    },
+    "with": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z][a-zA-Z0-9]*$" },
+      "additionalProperties": { "type": ["string", "number", "boolean"] },
+      "description": "Inputs of the Action this Operation fixes, by name, each to a literal value that fits the input's type: an author opens an account with kind author. Where the engine picks the Operation an act performs, it picks one whose actor the caller fills and whose fixed values equal the act's input, and fills the inputs the caller left out. When an Action's Operations fix inputs and none matches, the act is refused as not available. A derived card does not collect a fixed input; it sends the value."
+    },
+    "trigger": {
+      "description": "What makes this Operation due without anyone asking: a record entering a state, or a calendar period. A trigger makes work due for the Operation's actor, and whoever fills that role does it; policies govern it like any other act. A state trigger fires once for each act that moves a record into that state, after that act commits; a period fires once per record and period. Each fired act carries its cause: the triggering execution, or the period's start.",
+      "oneOf": [{ "$ref": "#/$defs/stateTrigger" }, { "$ref": "#/$defs/periodTrigger" }]
     }
   },
   "$defs": {
@@ -55,6 +66,101 @@
           "description": "One named instance of that entity, such as a specific team."
         }
       }
+    },
+    "stateTrigger": {
+      "type": "object",
+      "required": ["entity", "state"],
+      "additionalProperties": false,
+      "properties": {
+        "entity": {
+          "type": "string",
+          "pattern": "^([a-z][a-z0-9]*(-[a-z0-9]+)*/)?[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "description": "The entity whose record enters the state: an entity id in the described domain, or domain/entity for one in a domain it uses."
+        },
+        "state": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A state of that entity's state attribute, not a workflow state. Entering it by any Action's transition, including one that creates the record, fires the trigger."
+        },
+        "via": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/step" },
+          "description": "A walk from the triggering record to the records acted on, as view/v1 writes it. It may reach many records; the Operation acts once on each that its Action may start from. It ends on the Operation's target entity. Without via, the triggering record is acted on, and an Action that creates a record acts once."
+        },
+        "each": {
+          "type": "object",
+          "required": ["path", "as"],
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z0-9]*(\\.[a-z][a-zA-Z0-9]*)*$",
+              "description": "A dotted path on the triggering record that ends on a many attribute. It may cross references, as a condition path does."
+            },
+            "as": {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z0-9]*$",
+              "description": "The Action input each item fills."
+            }
+          },
+          "description": "Acts once per item of a list on the triggering record, with the item as the input named by as."
+        },
+        "when": {
+          "$ref": "https://dna.codes/schemas/behaviour/condition/v1",
+          "description": "A condition from the condition grammar, read with target as each record acted on. The Operation acts only where it holds; a condition that cannot be evaluated does not hold."
+        }
+      },
+      "description": "A record of entity enters state. The triggered act receives the triggering record in the Action's one reference input to that entity."
+    },
+    "periodTrigger": {
+      "type": "object",
+      "required": ["every"],
+      "additionalProperties": false,
+      "properties": {
+        "every": {
+          "enum": ["PT1H", "P1D", "P1W", "P1M", "P3M", "P6M", "P1Y"],
+          "description": "A calendar period, in UTC. A period starts on the hour, at midnight, on Monday, on the first of the month, on the first of January, April, July and October, on the first of January and July, and on the first of January."
+        },
+        "when": {
+          "$ref": "https://dna.codes/schemas/behaviour/condition/v1",
+          "description": "A condition from the condition grammar, read with target as each record acted on. The Operation acts only where it holds; a condition that cannot be evaluated does not hold."
+        }
+      },
+      "description": "Once per period, on each record of the Operation's target entity that its Action may start from and for which when holds. An Action that creates a record acts once per period. A missed period fires once when the scheduler next runs, naming the period it was due for."
+    },
+    "step": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["attribute"],
+          "additionalProperties": false,
+          "properties": {
+            "attribute": {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z0-9]*$",
+              "description": "Forward along this reference attribute of the current record."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["entity", "by"],
+          "additionalProperties": false,
+          "properties": {
+            "entity": {
+              "type": "string",
+              "pattern": "^([a-z][a-z0-9]*(-[a-z0-9]+)*/)?[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "description": "Back to the records of this entity whose reference by names the current record."
+            },
+            "by": {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z0-9]*$",
+              "description": "The reference attribute of entity that names the current record."
+            }
+          }
+        }
+      ]
     }
   }
 }

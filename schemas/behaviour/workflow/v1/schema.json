@@ -3,7 +3,7 @@
   "$id": "https://dna.codes/schemas/behaviour/workflow/v1",
   "version": "v1",
   "title": "Workflow",
-  "description": "A state machine over Operations. A run starts in initial. In each state, its Operations may run any number of times; only a transition moves the run, when the Operation it names completes or fails, optionally guarded by a value in that Operation's output or by the final state a sub-workflow ended in. A state may run one sub-workflow, or two or more workflows at the same time as parallel regions. A final state ends the run and has no transitions.",
+  "description": "A state machine over Operations. A run starts in initial. In each state, its Operations may run any number of times; only a transition moves the run, when the Operation it names completes or fails, optionally guarded by a value in that Operation's output, by the final state a sub-workflow ended in, or by a condition on the record. Guards on one on are tried in declared order, and the first that holds wins; an unguarded transition is the fallback. A state may run one sub-workflow, or two or more workflows at the same time as parallel regions. A final state ends the run and has no transitions.",
   "type": "object",
   "required": ["id", "name", "description", "initial", "states"],
   "additionalProperties": false,
@@ -126,6 +126,10 @@
               "description": "The sub-workflow or region that ended in final. One of the state's workflows. Defaults to the transition's on. The transition leaves as soon as that region ends in final, without waiting for the other regions, and ends them."
             }
           }
+        },
+        {
+          "$ref": "https://dna.codes/schemas/behaviour/condition/v1",
+          "description": "A condition from the condition grammar. target is the record the workflow runs on, as it stands after the act; on a transition over an Operation, input is the act's input and actor is who acted. A condition that cannot be evaluated does not hold. On a region or a sub-workflow it is read when the transition would leave: an unguarded region transition's wait for every region, then the condition."
         }
       ]
     }

@@ -90,7 +90,7 @@
         "path": {
           "type": "string",
           "pattern": "^[a-zA-Z][a-zA-Z0-9]*(\\.[a-zA-Z][a-zA-Z0-9]*)*$",
-          "description": "A dotted property path on that subject, such as requestedBy or forumDailyCap."
+          "description": "A dotted property path on that subject, such as requestedBy or forumDailyCap. On target and input, a segment that is a reference attribute is followed to the record it names, such as payee.status; a path crosses at most 3 references, and a many reference only as its last segment, where its value is the list of ids. The caller reads those records before evaluation; a reference with no value, or a record that does not exist, makes the predicate unevaluable."
         },
         "principal": {
           "enum": ["actor", "actingFor"],
@@ -112,7 +112,7 @@
         "path": {
           "type": "string",
           "pattern": "^[a-zA-Z][a-zA-Z0-9]*(\\.[a-zA-Z][a-zA-Z0-9]*)*$",
-          "description": "A dotted property path, such as debtToIncome or groups."
+          "description": "A dotted property path, such as debtToIncome or groups. On target and input, a segment that is a reference attribute is followed to the record it names, such as account.status or payee.status; a path crosses at most 3 references, and a many reference only as its last segment, where its value is the list of ids. A reference with no value, or a record that does not exist, makes the predicate unevaluable, as a missing property is."
         },
         "op": {
           "enum": ["lt", "lte", "gt", "gte", "eq", "neq", "in", "notIn"],

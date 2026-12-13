@@ -10,11 +10,7 @@
       "name": "Credit bureau",
       "description": "The outside firm that reports the borrower's credit."
     },
-    {
-      "id": "appraiser",
-      "name": "Appraiser",
-      "description": "The outside firm that values the home."
-    },
+    { "id": "appraiser", "name": "Appraiser", "description": "The outside firm that values the home." },
     {
       "id": "lender",
       "name": "Lender",
@@ -28,7 +24,8 @@
     {
       "id": "senior-underwriter",
       "name": "Senior underwriter",
-      "description": "An underwriter who clears conditions and approves what an underwriter alone may not, such as a debt-to-income ratio above 0.43."
+      "description": "An underwriter who clears conditions and approves what an underwriter alone may not, such as a debt-to-income ratio above 0.43.",
+      "is": "underwriter"
     },
     {
       "id": "mortgage-insurance-desk",
@@ -40,21 +37,9 @@
       "name": "Loan officer",
       "description": "The lender's person who works with the borrower and locks the rate."
     },
-    {
-      "id": "funder",
-      "name": "Funder",
-      "description": "The lender's person who wires the loan."
-    },
-    {
-      "id": "title-agent",
-      "name": "Title agent",
-      "description": "The outside firm that runs the closing."
-    },
-    {
-      "id": "borrower",
-      "name": "Borrower",
-      "description": "The person who applies for the loan."
-    }
+    { "id": "funder", "name": "Funder", "description": "The lender's person who wires the loan." },
+    { "id": "title-agent", "name": "Title agent", "description": "The outside firm that runs the closing." },
+    { "id": "borrower", "name": "Borrower", "description": "The person who applies for the loan." }
   ],
   "actions": [
     {
@@ -69,6 +54,15 @@
           "name": "usable",
           "type": "boolean",
           "description": "False when the bureau has no file or the file is frozen."
+        }
+      ],
+      "input": [
+        {
+          "name": "borrower",
+          "type": "reference",
+          "entity": "parties/person",
+          "required": false,
+          "description": "The co-borrower whose credit is pulled; absent, the primary borrower's."
         }
       ]
     },
@@ -106,7 +100,7 @@
       "id": "approve",
       "entity": "application",
       "name": "Approve",
-      "actors": ["underwriter", "senior-underwriter"],
+      "actors": ["underwriter"],
       "description": "Approve the application outright.",
       "input": [
         { "name": "creditScore", "type": "integer" },
@@ -119,7 +113,7 @@
       "id": "approve-with-conditions",
       "entity": "application",
       "name": "Approve with conditions",
-      "actors": ["underwriter", "senior-underwriter"],
+      "actors": ["underwriter"],
       "description": "Approve the application once the listed conditions are cleared.",
       "input": [
         { "name": "creditScore", "type": "integer" },
@@ -138,7 +132,7 @@
       "id": "decline",
       "entity": "application",
       "name": "Decline",
-      "actors": ["underwriter", "senior-underwriter"],
+      "actors": ["underwriter"],
       "description": "Decline the application, with the reason the borrower is given.",
       "input": [{ "name": "reason", "type": "string" }],
       "transition": { "from": ["underwriting", "conditional"], "to": "declined" }
@@ -148,7 +142,7 @@
       "entity": "condition",
       "name": "Clear condition",
       "description": "Mark a condition satisfied, citing the documents that satisfy it.",
-      "actors": ["underwriter", "senior-underwriter"],
+      "actors": ["underwriter"],
       "input": [{ "name": "evidence", "type": "reference", "entity": "document", "many": true }],
       "transition": { "from": ["open"], "to": "cleared" }
     },
@@ -156,7 +150,7 @@
       "id": "sign-off",
       "entity": "application",
       "name": "Sign off",
-      "actors": ["underwriter", "senior-underwriter"],
+      "actors": ["underwriter"],
       "description": "The underwriter confirms every condition is cleared.",
       "transition": { "from": ["conditional"], "to": "clear-to-close" }
     },
@@ -254,10 +248,7 @@
       "name": "Withdraw",
       "description": "The borrower withdraws before funding.",
       "input": [{ "name": "reason", "type": "string", "required": false }],
-      "transition": {
-        "from": ["received", "underwriting", "conditional", "clear-to-close"],
-        "to": "withdrawn"
-      }
+      "transition": { "from": ["received", "underwriting", "conditional", "clear-to-close"], "to": "withdrawn" }
     },
     {
       "id": "lock-rate",
@@ -408,6 +399,18 @@
       "description": "The borrower withdraws the application.",
       "action": "withdraw",
       "actor": "borrower"
+    },
+    {
+      "id": "bureau-reports-co-borrower-credit",
+      "name": "Bureau reports co-borrower credit",
+      "description": "When the application goes to underwriting, the bureau reports each co-borrower's credit.",
+      "action": "pull-credit",
+      "actor": "credit-bureau",
+      "trigger": {
+        "entity": "application",
+        "state": "underwriting",
+        "each": { "path": "coBorrowers", "as": "borrower" }
+      }
     }
   ],
   "workflows": [
@@ -416,7 +419,16 @@
       "name": "Origination",
       "description": "From a received application to funded, declined, withdrawn or rescinded. Credit and the appraisal are ordered together, and the loan estimate waits for both. A refinance waits out rescission, and pays off the loan it replaces before it is done.",
       "initial": "checks",
-      "mainPath": ["checks", "disclosing", "submitting", "underwriting", "clear-to-close", "closing", "funding", "funded"],
+      "mainPath": [
+        "checks",
+        "disclosing",
+        "submitting",
+        "underwriting",
+        "clear-to-close",
+        "closing",
+        "funding",
+        "funded"
+      ],
       "states": [
         {
           "id": "checks",
@@ -490,8 +502,17 @@
           "name": "Close loan",
           "operations": ["title-closes"],
           "transitions": [
-            { "on": "title-closes", "when": { "field": "rescindable", "equals": true }, "to": "rescission" },
-            { "on": "title-closes", "when": { "field": "rescindable", "equals": false }, "to": "funding" }
+            {
+              "on": "title-closes",
+              "when": {
+                "subject": "target",
+                "path": "purpose",
+                "op": "in",
+                "value": ["rate-and-term-refinance", "cash-out-refinance"]
+              },
+              "to": "rescission"
+            },
+            { "on": "title-closes", "to": "funding" }
           ]
         },
         {
@@ -578,16 +599,8 @@
           "name": "Pull credit",
           "operations": ["bureau-reports-credit"],
           "transitions": [
-            {
-              "on": "bureau-reports-credit",
-              "when": { "field": "usable", "equals": true },
-              "to": "usable"
-            },
-            {
-              "on": "bureau-reports-credit",
-              "when": { "field": "usable", "equals": false },
-              "to": "unusable"
-            },
+            { "on": "bureau-reports-credit", "when": { "field": "usable", "equals": true }, "to": "usable" },
+            { "on": "bureau-reports-credit", "when": { "field": "usable", "equals": false }, "to": "unusable" },
             { "on": "bureau-reports-credit", "status": "failed", "to": "pulling" }
           ]
         },
@@ -608,16 +621,8 @@
           "within": "P2W",
           "operations": ["appraiser-appraises"],
           "transitions": [
-            {
-              "on": "appraiser-appraises",
-              "when": { "field": "supportsValue", "equals": true },
-              "to": "supported"
-            },
-            {
-              "on": "appraiser-appraises",
-              "when": { "field": "supportsValue", "equals": false },
-              "to": "unsupported"
-            }
+            { "on": "appraiser-appraises", "when": { "field": "supportsValue", "equals": true }, "to": "supported" },
+            { "on": "appraiser-appraises", "when": { "field": "supportsValue", "equals": false }, "to": "unsupported" }
           ]
         },
         { "id": "supported", "name": "Value supported", "final": true },

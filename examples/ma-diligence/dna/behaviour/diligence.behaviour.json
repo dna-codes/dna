@@ -30,11 +30,7 @@
       "name": "Deal lead",
       "description": "The buyer's lead on the deal, who escalates red flags, accepts findings and closes workstreams."
     },
-    {
-      "id": "counsel",
-      "name": "Counsel",
-      "description": "Outside counsel who reviews findings."
-    },
+    { "id": "counsel", "name": "Counsel", "description": "Outside counsel who reviews findings." },
     {
       "id": "committee",
       "name": "Investment committee",
@@ -97,11 +93,7 @@
       "input": [
         { "name": "statement", "type": "string" },
         { "name": "materiality", "type": "enum", "values": ["minor", "material"] },
-        {
-          "name": "confidentiality",
-          "type": "enum",
-          "values": ["public", "internal", "clean-team"]
-        },
+        { "name": "confidentiality", "type": "enum", "values": ["public", "internal", "clean-team"] },
         { "name": "workstream", "type": "reference", "entity": "workstream" },
         { "name": "delegation", "type": "reference", "entity": "delegation" }
       ],
@@ -178,6 +170,13 @@
       "description": "The deal lead sets the date the buyer aims to close by. It moves no state.",
       "actors": ["deal-lead"],
       "input": [{ "name": "closingTarget", "type": "datetime" }]
+    },
+    {
+      "id": "post-status",
+      "entity": "workstream",
+      "name": "Post status",
+      "description": "Write a workstream's weekly status for the deal team.",
+      "input": [{ "name": "summary", "type": "string" }]
     }
   ],
   "operations": [
@@ -278,6 +277,25 @@
       "description": "The investment committee declines the deal.",
       "action": "decline-deal",
       "actor": "committee"
+    },
+    {
+      "id": "lead-closes-on-sign-off",
+      "name": "Lead closes workstreams on sign-off",
+      "description": "When the committee signs a deal off, the deal lead closes each of its workstreams still open.",
+      "action": "close-workstream",
+      "actor": "deal-lead",
+      "trigger": { "entity": "deal", "state": "signed-off", "via": [{ "attribute": "workstreams" }] }
+    },
+    {
+      "id": "lead-posts-status",
+      "name": "Lead posts status",
+      "description": "Each week, the deal lead posts the status of every workstream still in progress.",
+      "action": "post-status",
+      "actor": "deal-lead",
+      "trigger": {
+        "every": "P1W",
+        "when": { "subject": "target", "path": "status", "op": "in", "value": ["open", "findings"] }
+      }
     }
   ],
   "workflows": [
@@ -313,16 +331,8 @@
           ],
           "transitions": [
             { "on": "advisor-reads", "to": "reviewing" },
-            {
-              "on": "advisor-records",
-              "when": { "field": "material", "equals": true },
-              "to": "red-flag"
-            },
-            {
-              "on": "advisor-records",
-              "when": { "field": "material", "equals": false },
-              "to": "reviewing"
-            },
+            { "on": "advisor-records", "when": { "field": "material", "equals": true }, "to": "red-flag" },
+            { "on": "advisor-records", "when": { "field": "material", "equals": false }, "to": "reviewing" },
             { "on": "advisor-cites", "to": "reviewing" },
             { "on": "counsel-reviews", "to": "reviewing" },
             { "on": "lead-accepts", "to": "reviewing" },
@@ -362,12 +372,7 @@
       "when": {
         "allOf": [
           { "subject": "actor", "path": "delegation.status", "op": "eq", "value": "granted" },
-          {
-            "subject": "actor",
-            "path": "delegation.scope",
-            "op": "in",
-            "value": ["cite", "record-findings"]
-          }
+          { "subject": "actor", "path": "delegation.scope", "op": "in", "value": ["cite", "record-findings"] }
         ]
       },
       "effect": { "effect": "allow" }
@@ -429,8 +434,18 @@
       "when": {
         "anyOf": [
           { "subject": "target", "path": "author", "op": "eq", "value": { "subject": "input", "path": "reviewer" } },
-          { "subject": "target", "path": "author", "op": "eq", "value": { "subject": "actor", "path": "id", "principal": "actor" } },
-          { "subject": "target", "path": "author", "op": "eq", "value": { "subject": "actor", "path": "id", "principal": "actingFor" } }
+          {
+            "subject": "target",
+            "path": "author",
+            "op": "eq",
+            "value": { "subject": "actor", "path": "id", "principal": "actor" }
+          },
+          {
+            "subject": "target",
+            "path": "author",
+            "op": "eq",
+            "value": { "subject": "actor", "path": "id", "principal": "actingFor" }
+          }
         ]
       },
       "effect": { "effect": "deny" }

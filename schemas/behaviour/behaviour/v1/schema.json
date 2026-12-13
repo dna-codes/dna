@@ -75,7 +75,12 @@
           "description": "Kebab-case. Unique among the roles of its behaviour document."
         },
         "name": { "$ref": "#/$defs/text" },
-        "description": { "$ref": "#/$defs/text" }
+        "description": { "$ref": "#/$defs/text" },
+        "is": {
+          "type": "string",
+          "pattern": "^([a-z][a-z0-9]*(-[a-z0-9]+)*/)?[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "description": "The one role this role specializes: a role of this document, or domain/role for one of a domain whose behaviour document this one uses. A principal who fills this role also fills each of its ancestors, so an Action's actors, an Operation's actor, a role performer and a role condition that name the parent admit this role. A parent never admits its child. A cycle is refused."
+        }
       }
     },
     "default": {

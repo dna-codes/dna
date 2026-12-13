@@ -88,7 +88,34 @@
           "type": "string",
           "required": false,
           "description": "A promotion code the shopper applied to the order. Absent when none was applied."
+        },
+        {
+          "name": "payer",
+          "type": "reference",
+          "entity": ["parties/person", "parties/organization"],
+          "required": false,
+          "description": "Who pays, when it is not the shopper: a person, or a company whose account the order is billed to."
         }
+      ]
+    },
+    {
+      "id": "return",
+      "name": "Return",
+      "description": "Goods the shopper sends back from one order.",
+      "attributes": [
+        { "name": "order", "type": "reference", "entity": "order", "key": true },
+        { "name": "reason", "type": "string", "required": false },
+        { "name": "status", "type": "state", "states": ["requested", "received"], "initial": "requested" }
+      ]
+    },
+    {
+      "id": "return-line",
+      "name": "Return line",
+      "description": "One variant and quantity in a return.",
+      "attributes": [
+        { "name": "return", "type": "reference", "entity": "return" },
+        { "name": "variant", "type": "string", "key": true },
+        { "name": "quantity", "type": "integer", "key": true }
       ]
     }
   ],

@@ -30,8 +30,11 @@
       "description": "The closed set, present only when type is enum."
     },
     "entity": {
-      "$ref": "#/$defs/entityRef",
-      "description": "The entity a reference points at. Present only when type is reference."
+      "oneOf": [
+        { "$ref": "#/$defs/entityRef" },
+        { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "$ref": "#/$defs/entityRef" } }
+      ],
+      "description": "The entity a reference points at. Present only when type is reference. A list of two or more entities makes the reference a union: it points at one record of any of them, and its value names its entity, { entity, id }, in records and in tool inputs. A path that crosses a union reads the named record; a view walks back by it matching both the entity and the id."
     },
     "states": {
       "type": "array",

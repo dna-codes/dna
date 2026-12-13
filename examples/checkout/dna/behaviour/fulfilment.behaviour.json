@@ -5,16 +5,8 @@
   "description": "How a shipment leaves the merchant and reaches the shopper. The carrier's delivery scan is an effect outside the merchant.",
   "domain": "fulfilment",
   "roles": [
-    {
-      "id": "merchant",
-      "name": "Merchant",
-      "description": "The store that sells, ships and refunds the order."
-    },
-    {
-      "id": "carrier",
-      "name": "Carrier",
-      "description": "The outside firm that delivers shipments."
-    }
+    { "id": "merchant", "name": "Merchant", "description": "The store that sells, ships and refunds the order." },
+    { "id": "carrier", "name": "Carrier", "description": "The outside firm that delivers shipments." }
   ],
   "actions": [
     {
@@ -44,6 +36,13 @@
         { "name": "trackingNumber", "type": "string", "required": false },
         { "name": "promisedAt", "type": "datetime" }
       ]
+    },
+    {
+      "id": "cancel-shipment",
+      "entity": "shipment",
+      "name": "Cancel shipment",
+      "description": "Stop a shipment that has not left.",
+      "transition": { "from": ["pending"], "to": "cancelled" }
     }
   ],
   "operations": [
@@ -60,6 +59,14 @@
       "description": "The carrier scans the shipment as delivered.",
       "action": "deliver",
       "actor": "carrier"
+    },
+    {
+      "id": "merchant-cancels-shipment",
+      "name": "Merchant cancels shipment",
+      "description": "When an order is cancelled, the merchant cancels each of its shipments that has not left.",
+      "action": "cancel-shipment",
+      "actor": "merchant",
+      "trigger": { "entity": "commerce/order", "state": "cancelled", "via": [{ "entity": "shipment", "by": "order" }] }
     }
   ],
   "workflows": [

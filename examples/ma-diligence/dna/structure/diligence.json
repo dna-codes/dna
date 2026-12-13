@@ -11,12 +11,7 @@
       "description": "The acquisition. Buyer and target are two relationships to the same organization entity.",
       "attributes": [
         { "name": "codename", "type": "string", "key": true },
-        {
-          "name": "status",
-          "type": "state",
-          "states": ["open", "signed-off", "declined"],
-          "initial": "open"
-        },
+        { "name": "status", "type": "state", "states": ["open", "signed-off", "declined"], "initial": "open" },
         {
           "name": "buyer",
           "type": "reference",
@@ -36,6 +31,14 @@
           "type": "datetime",
           "required": false,
           "description": "The date the buyer aims to close by. Absent until the deal lead sets one."
+        },
+        {
+          "name": "workstreams",
+          "type": "reference",
+          "entity": "workstream",
+          "many": true,
+          "required": false,
+          "description": "The workstreams the deal is reviewed in."
         }
       ]
     },
@@ -82,13 +85,15 @@
           "key": true,
           "description": "When the workstream is due. A deadline is a datetime."
         },
+        { "name": "status", "type": "state", "states": ["open", "findings", "signed-off"], "initial": "open" },
+        { "name": "room", "type": "reference", "entity": "data-room" },
         {
-          "name": "status",
-          "type": "state",
-          "states": ["open", "findings", "signed-off"],
-          "initial": "open"
-        },
-        { "name": "room", "type": "reference", "entity": "data-room" }
+          "name": "owner",
+          "type": "reference",
+          "entity": ["parties/person", "parties/team"],
+          "required": false,
+          "description": "Who answers for the workstream: a named person, or a team."
+        }
       ]
     },
     {
@@ -148,11 +153,7 @@
       "name": "Engagement",
       "description": "An engagement is an entity because the connection between an advisor firm and a workstream carries a scope and the highest confidentiality tier the firm is cleared to. A relationship cannot hold those. Vale on the financial workstream and Ledger & Kline on the legal one are two engagements, not two kinds of advisor.",
       "attributes": [
-        {
-          "name": "scope",
-          "type": "string",
-          "description": "What the advisor is engaged to review."
-        },
+        { "name": "scope", "type": "string", "description": "What the advisor is engaged to review." },
         {
           "name": "clearance",
           "type": "enum",
@@ -201,12 +202,7 @@
           "description": "The widest act the delegation allows. Each scope includes the ones before it."
         },
         { "name": "expiresAt", "type": "datetime", "key": true },
-        {
-          "name": "status",
-          "type": "state",
-          "states": ["granted", "revoked", "expired"],
-          "initial": "granted"
-        }
+        { "name": "status", "type": "state", "states": ["granted", "revoked", "expired"], "initial": "granted" }
       ]
     }
   ],

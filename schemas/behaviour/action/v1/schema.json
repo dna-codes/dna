@@ -24,12 +24,12 @@
     "input": {
       "type": "array",
       "items": { "$ref": "#/$defs/field" },
-      "description": "The arguments the Action takes."
+      "description": "The arguments the Action takes. A reference input takes the id of an existing record, or { entity, id } for a union reference. An input that shares its name with an output, where both are many references to the same one entity, is nested: it takes a list of objects, each the attributes of a record the act creates, without its state or its reference to the record acted on. Items do not nest, and one act creates at most 1000."
     },
     "output": {
       "type": "array",
       "items": { "$ref": "#/$defs/field" },
-      "description": "What the Action returns."
+      "description": "What the Action returns. A reference output to another entity creates that record when the Action is performed: the inputs whose names match its attributes, its reference back to the record acted on, and its entity's initial state. A many reference output creates nothing, unless a nested input of its name pairs it: then it creates one record per item and returns their ids."
     },
     "readOnly": {
       "type": "boolean",

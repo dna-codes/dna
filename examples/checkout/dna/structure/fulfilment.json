@@ -19,7 +19,7 @@
         {
           "name": "status",
           "type": "state",
-          "states": ["pending", "shipped", "delivered"],
+          "states": ["pending", "shipped", "delivered", "cancelled"],
           "initial": "pending"
         },
         { "name": "order", "type": "reference", "key": true, "entity": "commerce/order" },
@@ -37,7 +37,11 @@
       "name": "Shipment line",
       "description": "A shipment line is an entity because the connection between a shipment and an order line carries a quantity: a split shipment covers some of an order's lines, or part of one. A relationship cannot hold that quantity.",
       "attributes": [
-        { "name": "quantity", "type": "integer", "description": "How many units of the order line this shipment carries." },
+        {
+          "name": "quantity",
+          "type": "integer",
+          "description": "How many units of the order line this shipment carries."
+        },
         { "name": "shipment", "type": "reference", "entity": "shipment" },
         {
           "name": "line",

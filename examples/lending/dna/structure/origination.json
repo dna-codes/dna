@@ -16,7 +16,16 @@
           "name": "status",
           "type": "state",
           "description": "The states of an application. Guards that refuse a move are behavior.",
-          "states": ["received", "underwriting", "conditional", "clear-to-close", "funded", "declined", "withdrawn", "rescinded"],
+          "states": [
+            "received",
+            "underwriting",
+            "conditional",
+            "clear-to-close",
+            "funded",
+            "declined",
+            "withdrawn",
+            "rescinded"
+          ],
           "initial": "received"
         },
         { "name": "borrower", "type": "reference", "key": true, "entity": "parties/person" },
@@ -35,10 +44,30 @@
           "description": "Why the loan is wanted. A refinance is a purpose and a reference to the existing loan, not a second kind of application."
         },
         { "name": "home", "type": "reference", "key": true, "entity": "property/home" },
-        { "name": "creditScore", "type": "integer", "required": false, "description": "The borrower's score from the credit pull. Absent until credit is pulled." },
-        { "name": "debtToIncome", "type": "number", "required": false, "description": "Monthly debt over monthly income, as a ratio such as 0.38." },
-        { "name": "appraisedValue", "type": "number", "required": false, "description": "The home's value from the appraisal, in currency." },
-        { "name": "loanToValue", "type": "number", "required": false, "description": "Amount over appraised value, as a ratio such as 0.8." },
+        {
+          "name": "creditScore",
+          "type": "integer",
+          "required": false,
+          "description": "The borrower's score from the credit pull. Absent until credit is pulled."
+        },
+        {
+          "name": "debtToIncome",
+          "type": "number",
+          "required": false,
+          "description": "Monthly debt over monthly income, as a ratio such as 0.38."
+        },
+        {
+          "name": "appraisedValue",
+          "type": "number",
+          "required": false,
+          "description": "The home's value from the appraisal, in currency."
+        },
+        {
+          "name": "loanToValue",
+          "type": "number",
+          "required": false,
+          "description": "Amount over appraised value, as a ratio such as 0.8."
+        },
         {
           "name": "existingLoan",
           "type": "reference",
@@ -51,6 +80,13 @@
           "type": "datetime",
           "required": false,
           "description": "When the interest rate locked for this application stops being honoured. Absent until the rate is locked."
+        },
+        {
+          "name": "referredBy",
+          "type": "reference",
+          "entity": ["parties/person", "parties/organization"],
+          "required": false,
+          "description": "Who referred the borrower: a real-estate agent, or a broker firm."
         }
       ]
     },
@@ -60,12 +96,7 @@
       "description": "A condition is an entity because the connection between an application and what still must be done carries wording and a status. A relationship cannot hold those.",
       "attributes": [
         { "name": "wording", "type": "string", "key": true, "description": "What must be satisfied." },
-        {
-          "name": "status",
-          "type": "state",
-          "states": ["open", "cleared", "waived"],
-          "initial": "open"
-        },
+        { "name": "status", "type": "state", "states": ["open", "cleared", "waived"], "initial": "open" },
         { "name": "application", "type": "reference", "key": true, "entity": "application" }
       ]
     },
@@ -82,8 +113,18 @@
           "values": ["credit", "appraisal", "disclosure", "loan-estimate", "closing-disclosure", "signed-note"],
           "description": "Which kind of evidence this document is. The loan estimate and the closing disclosure are the two disclosures a borrower must receive, each with its own deadline."
         },
-        { "name": "issuedAt", "type": "datetime", "required": false, "description": "When the document was issued to the borrower." },
-        { "name": "acknowledgedAt", "type": "datetime", "required": false, "description": "When the borrower acknowledged receiving it. Waiting periods run from here." },
+        {
+          "name": "issuedAt",
+          "type": "datetime",
+          "required": false,
+          "description": "When the document was issued to the borrower."
+        },
+        {
+          "name": "acknowledgedAt",
+          "type": "datetime",
+          "required": false,
+          "description": "When the borrower acknowledged receiving it. Waiting periods run from here."
+        },
         { "name": "application", "type": "reference", "entity": "application" }
       ]
     },
@@ -94,12 +135,7 @@
       "attributes": [
         { "name": "amount", "type": "number", "key": true },
         { "name": "currency", "type": "string" },
-        {
-          "name": "status",
-          "type": "state",
-          "states": ["active", "repaid", "defaulted"],
-          "initial": "active"
-        },
+        { "name": "status", "type": "state", "states": ["active", "repaid", "defaulted"], "initial": "active" },
         { "name": "application", "type": "reference", "entity": "application" },
         { "name": "borrower", "type": "reference", "key": true, "entity": "parties/person" }
       ]
@@ -111,7 +147,12 @@
       "attributes": [
         { "name": "amount", "type": "number", "key": true, "description": "The amount that retires the existing loan." },
         { "name": "currency", "type": "string", "description": "The currency of amount." },
-        { "name": "goodThrough", "type": "datetime", "key": true, "description": "The date the payoff amount is good through." },
+        {
+          "name": "goodThrough",
+          "type": "datetime",
+          "key": true,
+          "description": "The date the payoff amount is good through."
+        },
         {
           "name": "status",
           "type": "state",
@@ -120,7 +161,13 @@
           "initial": "requested"
         },
         { "name": "application", "type": "reference", "entity": "application" },
-        { "name": "loan", "type": "reference", "key": true, "entity": "loan", "description": "The existing loan this payoff retires." }
+        {
+          "name": "loan",
+          "type": "reference",
+          "key": true,
+          "entity": "loan",
+          "description": "The existing loan this payoff retires."
+        }
       ]
     }
   ],
