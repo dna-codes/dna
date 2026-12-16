@@ -13,8 +13,8 @@
       "description": "camelCase. Unique among the entity's attributes."
     },
     "type": {
-      "enum": ["string", "number", "integer", "boolean", "datetime", "enum", "reference", "state"],
-      "description": "What a value of this attribute is. datetime is a deadline or a moment. enum is a closed tier. state is the set of states, not the transition that moves between them."
+      "enum": ["string", "number", "integer", "boolean", "datetime", "enum", "reference", "state", "file", "place"],
+      "description": "What a value of this attribute is. datetime is a deadline or a moment. enum is a closed tier. state is the set of states, not the transition that moves between them. Experimental, so a later edit may rename or drop them: file, place."
     },
     "description": { "$ref": "#/$defs/text" },
     "required": {
