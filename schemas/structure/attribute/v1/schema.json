@@ -54,6 +54,37 @@
     "principal": {
       "type": "boolean",
       "description": "Marks the attribute that holds the sign-in a record stands for: the subject of a person's sign-in or of an agent credential. A relation condition that reads the actor reads the records whose principal attribute holds the caller's subject. Only on a string attribute. With many, a record stands for each sign-in it holds. Defaults to false."
+    },
+    "format": {
+      "enum": ["email", "uri"],
+      "description": "What a value must look like, as JSON Schema's format: email is an email address, uri an absolute uri. Only on a string attribute."
+    },
+    "pattern": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A regular expression a value must match, as JSON Schema reads it: ECMA-262 with the u flag, matched anywhere unless anchored with ^ and $. Only on a string attribute. Say in the description what it asks for, because a refusal quotes the description."
+    },
+    "minLength": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The fewest characters a value may have. Only on a string attribute."
+    },
+    "maxLength": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The most characters a value may have. Only on a string attribute."
+    },
+    "minimum": {
+      "type": "number",
+      "description": "The least value, inclusive. Only on a number or an integer attribute."
+    },
+    "maximum": {
+      "type": "number",
+      "description": "The greatest value, inclusive. Only on a number or an integer attribute."
+    },
+    "sameAs": {
+      "$ref": "#/$defs/fieldName",
+      "description": "Only on an Action's input: another input of the same Action whose value this one must equal, such as a password typed twice. An entity's attribute never declares it."
     }
   },
   "allOf": [
@@ -75,6 +106,14 @@
     {
       "if": { "properties": { "principal": { "const": true } }, "required": ["principal"] },
       "then": { "properties": { "type": { "const": "string" } } }
+    },
+    {
+      "if": { "anyOf": [{ "required": ["format"] }, { "required": ["pattern"] }, { "required": ["minLength"] }, { "required": ["maxLength"] }] },
+      "then": { "properties": { "type": { "const": "string" } } }
+    },
+    {
+      "if": { "anyOf": [{ "required": ["minimum"] }, { "required": ["maximum"] }] },
+      "then": { "properties": { "type": { "enum": ["number", "integer"] } } }
     }
   ],
   "$defs": {

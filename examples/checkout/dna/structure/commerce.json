@@ -12,7 +12,7 @@
       "attributes": [
         { "name": "name", "type": "string" },
         { "name": "listPrice", "type": "number", "description": "The amount of money. Currency is the next attribute." },
-        { "name": "currency", "type": "string", "description": "The currency of listPrice." }
+        { "name": "currency", "type": "string", "pattern": "^[A-Z]{3}$", "description": "The currency of listPrice, as its three-letter ISO 4217 code." }
       ]
     },
     {
@@ -35,7 +35,7 @@
       "description": "A cart line is an entity because the connection between a cart and a product carries a variant, a quantity, and a price. A relationship cannot hold those.",
       "attributes": [
         { "name": "variant", "type": "string", "key": true, "description": "The chosen variant." },
-        { "name": "quantity", "type": "integer", "key": true, "description": "How many of that variant." },
+        { "name": "quantity", "type": "integer", "key": true, "minimum": 1, "maximum": 99, "description": "How many of that variant, from 1 to 99." },
         { "name": "unitAmount", "type": "number", "description": "The price of one unit." },
         { "name": "currency", "type": "string", "description": "The currency of unitAmount." },
         { "name": "cart", "type": "reference", "entity": "cart" },

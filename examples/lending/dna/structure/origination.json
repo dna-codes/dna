@@ -48,6 +48,8 @@
           "name": "creditScore",
           "type": "integer",
           "required": false,
+          "minimum": 300,
+          "maximum": 850,
           "description": "The borrower's score from the credit pull. Absent until credit is pulled."
         },
         {

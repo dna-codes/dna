@@ -10,7 +10,7 @@
       "name": "Deal",
       "description": "The acquisition. Buyer and target are two relationships to the same organization entity.",
       "attributes": [
-        { "name": "codename", "type": "string", "key": true },
+        { "name": "codename", "type": "string", "key": true, "minLength": 3, "maxLength": 40, "description": "The name the deal goes by, so the parties stay unnamed." },
         { "name": "status", "type": "state", "states": ["open", "signed-off", "declined"], "initial": "open" },
         {
           "name": "buyer",

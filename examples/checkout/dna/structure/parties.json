@@ -23,7 +23,8 @@
       "description": "A person. A shopper is an instance of person, not a separate kind.",
       "attributes": [
         { "name": "fullName", "type": "string", "description": "The person's name." },
-        { "name": "signIn", "type": "string", "required": false, "principal": true, "description": "The subject of the person's sign-in. A relation that reads the actor reads the person whose signIn holds it." }
+        { "name": "signIn", "type": "string", "required": false, "principal": true, "description": "The subject of the person's sign-in. A relation that reads the actor reads the person whose signIn holds it." },
+        { "name": "email", "type": "string", "required": false, "format": "email", "maxLength": 254, "description": "Where the person reads order mail." }
       ],
       "instances": [
         { "id": "ada", "name": "Ada", "values": { "fullName": "Ada Lovelace", "signIn": "user_ada" } }
