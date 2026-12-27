@@ -1,0 +1,364 @@
+{
+  "dna": "behaviour/v1",
+  "id": "commerce-behaviour",
+  "name": "Commerce behaviour",
+  "description": "What a shopper and a merchant do with a cart and an order, and the purchase they both follow from an open cart to a final state. Payment and shipping are performed through the payments and fulfilment behaviour this document uses.",
+  "domain": "commerce",
+  "uses": ["payments-behaviour", "fulfilment-behaviour"],
+  "roles": [
+    { "id": "shopper", "name": "Shopper", "description": "A person buying from the store." },
+    {
+      "id": "payment-processor",
+      "name": "Payment processor",
+      "description": "The outside firm that authorizes and settles card payments."
+    },
+    { "id": "merchant", "name": "Merchant", "description": "The store that sells, ships and refunds the order." }
+  ],
+  "actions": [
+    {
+      "id": "add-line",
+      "entity": "cart-line",
+      "name": "Add line",
+      "description": "Put a quantity of a product variant in an open cart. Storefronts call this at volume; a retry under the same idempotency key adds the line once.",
+      "input": [
+        { "name": "cart", "type": "reference", "entity": "cart" },
+        { "name": "product", "type": "reference", "entity": "product" },
+        { "name": "variant", "type": "string" },
+        { "name": "quantity", "type": "integer" }
+      ]
+    },
+    {
+      "id": "check-out",
+      "entity": "cart",
+      "name": "Check out",
+      "description": "Turn an open cart into a submitted order.",
+      "input": [
+        { "name": "shipTo", "type": "reference", "entity": "address" },
+        { "name": "billTo", "type": "reference", "entity": "address" },
+        { "name": "giftMessage", "type": "string", "required": false },
+        {
+          "name": "payer",
+          "type": "reference",
+          "entity": ["parties/person", "parties/organization"],
+          "required": false,
+          "description": "Who pays, when it is not the shopper: { entity, id } naming a person or a company."
+        }
+      ],
+      "output": [{ "name": "order", "type": "reference", "entity": "order" }],
+      "transition": { "from": ["open"], "to": "checked-out" }
+    },
+    {
+      "id": "abandon",
+      "entity": "cart",
+      "name": "Abandon",
+      "description": "Close a cart the shopper left without checking out.",
+      "transition": { "from": ["open"], "to": "abandoned" }
+    },
+    {
+      "id": "quote",
+      "entity": "order",
+      "name": "Quote",
+      "description": "Read the amount and currency an order will be charged. Called on every page view of the order.",
+      "readOnly": true,
+      "output": [{ "name": "amount", "type": "number" }, { "name": "currency", "type": "string" }]
+    },
+    {
+      "id": "accept",
+      "entity": "order",
+      "name": "Accept",
+      "description": "The merchant accepts a submitted order and commits to fulfilling it.",
+      "transition": { "from": ["submitted"], "to": "accepted" }
+    },
+    {
+      "id": "fulfil",
+      "entity": "order",
+      "name": "Fulfil",
+      "description": "Record that every line of an accepted order has shipped and been paid for.",
+      "input": [{ "name": "shippedAt", "type": "datetime" }],
+      "transition": { "from": ["accepted"], "to": "fulfilled" }
+    },
+    {
+      "id": "cancel",
+      "entity": "order",
+      "name": "Cancel",
+      "description": "Cancel an order that has not been fulfilled.",
+      "input": [{ "name": "reason", "type": "string", "required": false }],
+      "transition": { "from": ["submitted", "accepted"], "to": "cancelled" }
+    },
+    {
+      "id": "apply-coupon",
+      "entity": "order",
+      "name": "Apply coupon",
+      "description": "Record a promotion code on an order. It moves no state.",
+      "actors": ["shopper"],
+      "input": [{ "name": "couponCode", "type": "string" }]
+    },
+    {
+      "id": "request-return",
+      "entity": "return",
+      "name": "Request return",
+      "description": "Ask to send goods back from an order, with a line for each variant and quantity. The return and its lines are created in one act.",
+      "input": [
+        { "name": "order", "type": "reference", "entity": "order" },
+        { "name": "reason", "type": "string", "required": false },
+        {
+          "name": "lines",
+          "type": "reference",
+          "entity": "return-line",
+          "many": true,
+          "description": "The goods to send back, one object per variant: its variant and quantity."
+        }
+      ],
+      "output": [
+        {
+          "name": "lines",
+          "type": "reference",
+          "entity": "return-line",
+          "many": true,
+          "description": "The lines the return holds."
+        }
+      ],
+      "transition": { "to": "requested" }
+    },
+    {
+      "id": "receive-return",
+      "entity": "return",
+      "name": "Receive return",
+      "description": "Record that the returned goods arrived.",
+      "transition": { "from": ["requested"], "to": "received" }
+    }
+  ],
+  "operations": [
+    {
+      "id": "shopper-adds-line",
+      "name": "Shopper adds a line",
+      "description": "The shopper adds a product to their cart.",
+      "action": "add-line",
+      "actor": "shopper"
+    },
+    {
+      "id": "shopper-checks-out",
+      "name": "Shopper checks out",
+      "description": "The shopper checks out their cart.",
+      "action": "check-out",
+      "actor": "shopper"
+    },
+    {
+      "id": "shopper-abandons",
+      "name": "Shopper abandons",
+      "description": "The shopper's cart is closed without an order.",
+      "action": "abandon",
+      "actor": "shopper"
+    },
+    {
+      "id": "processor-authorizes",
+      "name": "Processor authorizes",
+      "description": "The payment processor answers the authorization.",
+      "action": "payments-behaviour/authorize",
+      "actor": "payment-processor"
+    },
+    {
+      "id": "merchant-accepts",
+      "name": "Merchant accepts",
+      "description": "The merchant accepts the order.",
+      "action": "accept",
+      "actor": "merchant"
+    },
+    {
+      "id": "merchant-ships",
+      "name": "Merchant ships",
+      "description": "The merchant ships the order.",
+      "action": "fulfilment-behaviour/ship",
+      "actor": "merchant"
+    },
+    {
+      "id": "merchant-captures",
+      "name": "Merchant captures",
+      "description": "The merchant captures what a shipment carries, with more shipments to follow.",
+      "action": "payments-behaviour/capture",
+      "actor": "merchant"
+    },
+    {
+      "id": "merchant-captures-final",
+      "name": "Merchant captures the last shipment",
+      "description": "The merchant captures what the last shipment carries and closes the authorization.",
+      "action": "payments-behaviour/capture-final",
+      "actor": "merchant"
+    },
+    {
+      "id": "merchant-fulfils",
+      "name": "Merchant fulfils",
+      "description": "The merchant closes the order as fulfilled.",
+      "action": "fulfil",
+      "actor": "merchant"
+    },
+    {
+      "id": "shopper-cancels",
+      "name": "Shopper cancels",
+      "description": "The shopper cancels before their order has shipped.",
+      "action": "cancel",
+      "actor": "shopper"
+    },
+    {
+      "id": "merchant-voids",
+      "name": "Merchant voids",
+      "description": "The merchant releases the authorization of a cancelled order.",
+      "action": "payments-behaviour/void",
+      "actor": "merchant"
+    },
+    {
+      "id": "merchant-cancels-out-of-stock",
+      "name": "Merchant cancels out of stock",
+      "description": "The merchant cancels an order it cannot fill, and the reason is always out of stock.",
+      "action": "cancel",
+      "actor": "merchant",
+      "with": { "reason": "out of stock" }
+    },
+    {
+      "id": "shopper-requests-return",
+      "name": "Shopper requests return",
+      "description": "The shopper asks to send goods back.",
+      "action": "request-return",
+      "actor": "shopper"
+    },
+    {
+      "id": "merchant-receives-return",
+      "name": "Merchant receives return",
+      "description": "The merchant records the returned goods.",
+      "action": "receive-return",
+      "actor": "merchant"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "pay",
+      "name": "Pay",
+      "description": "The processor's answer to an authorization.",
+      "initial": "authorizing",
+      "mainPath": ["authorizing", "authorized"],
+      "states": [
+        {
+          "id": "authorizing",
+          "name": "Authorize payment",
+          "operations": ["processor-authorizes"],
+          "transitions": [
+            { "on": "processor-authorizes", "when": { "field": "approved", "equals": true }, "to": "authorized" },
+            { "on": "processor-authorizes", "when": { "field": "approved", "equals": false }, "to": "declined" },
+            { "on": "processor-authorizes", "status": "failed", "to": "declined" }
+          ]
+        },
+        { "id": "authorized", "name": "Authorized", "final": true },
+        { "id": "declined", "name": "Declined", "final": true }
+      ]
+    },
+    {
+      "id": "purchase",
+      "name": "Purchase",
+      "description": "From an open cart to a fulfilled, cancelled, declined or abandoned purchase. An order may leave in several shipments; each is captured as it ships, and the shopper can cancel only until the first one leaves.",
+      "initial": "shopping",
+      "mainPath": ["shopping", "paying", "accepting", "shipping", "capturing", "fulfilling", "fulfilled"],
+      "states": [
+        {
+          "id": "shopping",
+          "name": "Fill cart",
+          "operations": ["shopper-adds-line", "shopper-checks-out", "shopper-abandons"],
+          "transitions": [
+            { "on": "shopper-adds-line", "to": "shopping" },
+            { "on": "shopper-checks-out", "to": "paying" },
+            { "on": "shopper-abandons", "to": "abandoned" }
+          ]
+        },
+        {
+          "id": "paying",
+          "name": "Take payment",
+          "workflow": "pay",
+          "transitions": [
+            { "on": "pay", "when": { "final": "authorized" }, "to": "accepting" },
+            { "on": "pay", "when": { "final": "declined" }, "to": "declined" }
+          ]
+        },
+        {
+          "id": "accepting",
+          "name": "Accept order",
+          "operations": ["merchant-accepts", "shopper-cancels"],
+          "transitions": [{ "on": "merchant-accepts", "to": "shipping" }, { "on": "shopper-cancels", "to": "voiding" }]
+        },
+        {
+          "id": "shipping",
+          "name": "Ship order",
+          "within": "P2D",
+          "operations": ["merchant-ships", "shopper-cancels"],
+          "transitions": [{ "on": "merchant-ships", "to": "capturing" }, { "on": "shopper-cancels", "to": "voiding" }]
+        },
+        {
+          "id": "capturing",
+          "name": "Capture payment",
+          "within": "P1D",
+          "operations": ["merchant-captures", "merchant-captures-final"],
+          "transitions": [
+            { "on": "all", "status": "failed", "to": "voiding" },
+            { "on": "merchant-captures", "to": "shipping-rest" },
+            { "on": "merchant-captures-final", "to": "fulfilling" }
+          ]
+        },
+        {
+          "id": "shipping-rest",
+          "name": "Ship remaining lines",
+          "description": "Part of the order has shipped and been captured; the rest is still to go, and it can no longer be cancelled.",
+          "operations": ["merchant-ships"],
+          "transitions": [{ "on": "merchant-ships", "to": "capturing" }]
+        },
+        {
+          "id": "fulfilling",
+          "name": "Fulfil order",
+          "operations": ["merchant-fulfils"],
+          "transitions": [{ "on": "merchant-fulfils", "to": "fulfilled" }]
+        },
+        {
+          "id": "voiding",
+          "name": "Void payment",
+          "operations": ["merchant-voids"],
+          "transitions": [{ "on": "merchant-voids", "to": "cancelled" }]
+        },
+        { "id": "fulfilled", "name": "Fulfilled", "final": true },
+        { "id": "cancelled", "name": "Cancelled", "final": true },
+        { "id": "declined", "name": "Declined", "final": true },
+        { "id": "abandoned", "name": "Abandoned", "final": true }
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "id": "line-quantity-limit",
+      "description": "A storefront line may hold at most 20 of a variant. Wholesale orders are not held to it.",
+      "actions": ["add-line"],
+      "when": {
+        "allOf": [
+          { "subject": "input", "path": "quantity", "op": "gt", "value": 20 },
+          { "not": { "subject": "context", "path": "channel", "op": "eq", "value": "wholesale" } }
+        ]
+      },
+      "effect": { "effect": "deny" }
+    },
+    {
+      "id": "large-cancellation-approval",
+      "description": "Cancelling an order above 250 needs the merchant's approval. The threshold was 500 before split shipments made late cancellations costlier.",
+      "actions": ["cancel"],
+      "when": { "subject": "target", "path": "amount", "op": "gt", "value": 250 },
+      "effect": { "effect": "require_approval", "performer": "role", "refs": ["merchant"] }
+    },
+    {
+      "id": "shoppers-apply-coupons",
+      "description": "A shopper may apply a coupon only to an order they placed.",
+      "target": "commerce/order",
+      "actions": ["apply-coupon"],
+      "when": {
+        "related": "commerce/shopper-places-order",
+        "from": { "subject": "actor" },
+        "to": { "subject": "target" }
+      },
+      "effect": { "effect": "allow" }
+    }
+  ],
+  "defaults": [{ "default": "allow" }]
+}

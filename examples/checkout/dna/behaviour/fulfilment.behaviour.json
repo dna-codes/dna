@@ -1,0 +1,98 @@
+{
+  "dna": "behaviour/v1",
+  "id": "fulfilment-behaviour",
+  "name": "Fulfilment behaviour",
+  "description": "How a shipment leaves the merchant and reaches the shopper. The carrier's delivery scan is an effect outside the merchant.",
+  "domain": "fulfilment",
+  "roles": [
+    { "id": "merchant", "name": "Merchant", "description": "The store that sells, ships and refunds the order." },
+    { "id": "carrier", "name": "Carrier", "description": "The outside firm that delivers shipments." }
+  ],
+  "actions": [
+    {
+      "id": "ship",
+      "entity": "shipment",
+      "name": "Ship",
+      "description": "Hand a pending shipment to the carrier.",
+      "input": [{ "name": "trackingNumber", "type": "string", "description": "The carrier's tracking number." }],
+      "transition": { "from": ["pending"], "to": "shipped" }
+    },
+    {
+      "id": "deliver",
+      "entity": "shipment",
+      "name": "Deliver",
+      "description": "The carrier records that a shipment reached the shopper.",
+      "external": true,
+      "input": [{ "name": "deliveredAt", "type": "datetime" }],
+      "transition": { "from": ["shipped"], "to": "delivered" }
+    },
+    {
+      "id": "track",
+      "entity": "shipment",
+      "name": "Track",
+      "description": "Read where a shipment is promised and how to follow it.",
+      "readOnly": true,
+      "output": [
+        { "name": "trackingNumber", "type": "string", "required": false },
+        { "name": "promisedAt", "type": "datetime" }
+      ]
+    },
+    {
+      "id": "cancel-shipment",
+      "entity": "shipment",
+      "name": "Cancel shipment",
+      "description": "Stop a shipment that has not left.",
+      "transition": { "from": ["pending"], "to": "cancelled" }
+    }
+  ],
+  "operations": [
+    {
+      "id": "merchant-ships",
+      "name": "Merchant ships",
+      "description": "The merchant hands the shipment to the carrier.",
+      "action": "ship",
+      "actor": "merchant"
+    },
+    {
+      "id": "carrier-delivers",
+      "name": "Carrier delivers",
+      "description": "The carrier scans the shipment as delivered.",
+      "action": "deliver",
+      "actor": "carrier"
+    },
+    {
+      "id": "merchant-cancels-shipment",
+      "name": "Merchant cancels shipment",
+      "description": "When an order is cancelled, the merchant cancels each of its shipments that has not left.",
+      "action": "cancel-shipment",
+      "actor": "merchant",
+      "trigger": { "entity": "commerce/order", "state": "cancelled", "via": [{ "entity": "shipment", "by": "order" }] }
+    }
+  ],
+  "workflows": [
+    {
+      "id": "shipment",
+      "name": "Shipment",
+      "description": "One shipment from the warehouse to the door.",
+      "initial": "pending",
+      "mainPath": ["pending", "in-transit", "delivered"],
+      "states": [
+        {
+          "id": "pending",
+          "name": "Dispatch shipment",
+          "within": "P2D",
+          "operations": ["merchant-ships"],
+          "transitions": [{ "on": "merchant-ships", "to": "in-transit" }]
+        },
+        {
+          "id": "in-transit",
+          "name": "Deliver shipment",
+          "within": "P1W",
+          "operations": ["carrier-delivers"],
+          "transitions": [{ "on": "carrier-delivers", "to": "delivered" }]
+        },
+        { "id": "delivered", "name": "Delivered", "final": true }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dna.codes/schemas/structure/attribute/v1",
+  "version": "v1",
+  "title": "Attribute",
+  "description": "One fact an entity can hold. Money is two attributes, an amount and a currency, never one attribute with a unit folded in. A confidentiality tier is an enum. A deadline is a datetime. A state attribute names the states an entity can be in; movement between those states is behavior and is not part of this schema. A reference names the entity it points at. An enum lists its values.",
+  "type": "object",
+  "required": ["name", "type"],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "$ref": "#/$defs/fieldName",
+      "description": "camelCase. Unique among the entity's attributes."
+    },
+    "type": {
+      "enum": ["string", "number", "integer", "boolean", "datetime", "enum", "reference", "state", "file", "place"],
+      "description": "What a value of this attribute is. datetime is a deadline or a moment. enum is a closed tier. state is the set of states, not the transition that moves between them. Experimental, so a later edit may rename or drop them: file, place."
+    },
+    "description": { "$ref": "#/$defs/text" },
+    "required": {
+      "type": "boolean",
+      "description": "Whether a value is required. Defaults to true when omitted."
+    },
+    "many": {
+      "type": "boolean",
+      "description": "A list of values rather than one."
+    },
+    "values": {
+      "$ref": "#/$defs/values",
+      "description": "The closed set, present only when type is enum."
+    },
+    "entity": {
+      "oneOf": [
+        { "$ref": "#/$defs/entityRef" },
+        { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "$ref": "#/$defs/entityRef" } }
+      ],
+      "description": "The entity a reference points at. Present only when type is reference. A list of two or more entities makes the reference a union: it points at one record of any of them, and its value names its entity, { entity, id }, in records and in tool inputs. A path that crosses a union reads the named record; a view walks back by it matching both the entity and the id."
+    },
+    "states": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" },
+      "description": "The states of a state attribute. Present only when type is state."
+    },
+    "initial": {
+      "$ref": "#/$defs/id",
+      "description": "The state a new instance starts in. One of states."
+    },
+    "key": {
+      "type": "boolean",
+      "description": "Marks a fact that identifies a record of this entity at a glance, such as an order number, or a loan's amount and borrower. An entity may mark any number; a card shows the first three marked, in the order they are declared. A state attribute is never key: a record's status is shown on its own. Defaults to false."
+    },
+    "principal": {
+      "type": "boolean",
+      "description": "Marks the attribute that holds the sign-in a record stands for: the subject of a person's sign-in or of an agent credential. A relation condition that reads the actor reads the records whose principal attribute holds the caller's subject. Only on a string attribute. With many, a record stands for each sign-in it holds. Defaults to false."
+    },
+    "format": {
+      "enum": ["email", "uri"],
+      "description": "What a value must look like, as JSON Schema's format: email is an email address, uri an absolute uri. Only on a string attribute."
+    },
+    "pattern": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A regular expression a value must match, as JSON Schema reads it: ECMA-262 with the u flag, matched anywhere unless anchored with ^ and $. Only on a string attribute. Say in the description what it asks for, because a refusal quotes the description."
+    },
+    "minLength": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The fewest characters a value may have. Only on a string attribute."
+    },
+    "maxLength": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The most characters a value may have. Only on a string attribute."
+    },
+    "minimum": {
+      "type": "number",
+      "description": "The least value, inclusive. Only on a number or an integer attribute."
+    },
+    "maximum": {
+      "type": "number",
+      "description": "The greatest value, inclusive. Only on a number or an integer attribute."
+    },
+    "sameAs": {
+      "$ref": "#/$defs/fieldName",
+      "description": "Only on an Action's input: another input of the same Action whose value this one must equal, such as a password typed twice. An entity's attribute never declares it."
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "enum" } }, "required": ["type"] },
+      "then": { "required": ["values"] },
+      "else": { "not": { "required": ["values"] } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "reference" } }, "required": ["type"] },
+      "then": { "required": ["entity"] },
+      "else": { "not": { "required": ["entity"] } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "state" } }, "required": ["type"] },
+      "then": { "required": ["states"] },
+      "else": { "not": { "anyOf": [{ "required": ["states"] }, { "required": ["initial"] }] } }
+    },
+    {
+      "if": { "properties": { "principal": { "const": true } }, "required": ["principal"] },
+      "then": { "properties": { "type": { "const": "string" } } }
+    },
+    {
+      "if": { "anyOf": [{ "required": ["format"] }, { "required": ["pattern"] }, { "required": ["minLength"] }, { "required": ["maxLength"] }] },
+      "then": { "properties": { "type": { "const": "string" } } }
+    },
+    {
+      "if": { "anyOf": [{ "required": ["minimum"] }, { "required": ["maximum"] }] },
+      "then": { "properties": { "type": { "enum": ["number", "integer"] } } }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "description": "Kebab-case. Never changes once written."
+    },
+    "fieldName": {
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9]*$",
+      "description": "camelCase."
+    },
+    "text": { "type": "string", "minLength": 1 },
+    "entityRef": {
+      "type": "string",
+      "pattern": "^([a-z][a-z0-9]*(-[a-z0-9]+)*/)?[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "description": "An entity id in this domain, or domain/entity for an entity declared in a domain this one uses."
+    },
+    "values": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}
