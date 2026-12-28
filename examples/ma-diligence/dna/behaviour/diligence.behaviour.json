@@ -83,6 +83,7 @@
       "entity": "document",
       "name": "Read document",
       "description": "Open a document in the room. It changes nothing, and it is still governed: the confidentiality tier decides who may.",
+      "actors": ["advisor", "target", "counsel", "deal-lead"],
       "readOnly": true
     },
     {

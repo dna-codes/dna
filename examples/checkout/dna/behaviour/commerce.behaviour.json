@@ -6,7 +6,8 @@
   "domain": "commerce",
   "uses": ["payments-behaviour", "fulfilment-behaviour"],
   "roles": [
-    { "id": "shopper", "name": "Shopper", "description": "A person buying from the store." },
+    { "id": "visitor", "name": "Visitor", "description": "Anybody on the store's pages, with or without an account." },
+    { "id": "shopper", "name": "Shopper", "description": "A person buying from the store.", "is": "visitor" },
     {
       "id": "payment-processor",
       "name": "Payment processor",
@@ -59,6 +60,7 @@
       "entity": "order",
       "name": "Quote",
       "description": "Read the amount and currency an order will be charged. Called on every page view of the order.",
+      "actors": ["visitor", "merchant"],
       "readOnly": true,
       "output": [{ "name": "amount", "type": "number" }, { "name": "currency", "type": "string" }]
     },

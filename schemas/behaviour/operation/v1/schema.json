@@ -21,7 +21,7 @@
     "actor": {
       "type": "string",
       "pattern": "^([a-z][a-z0-9]*(-[a-z0-9]+)*/)?[a-z][a-z0-9]*(-[a-z0-9]+)*$",
-      "description": "The role that performs it at this point: a role of this behaviour document, or domain/role for one of a domain whose behaviour document this one uses. When the Action declares actors, it is one of them. Who fills the role is the organization's business."
+      "description": "The role that performs it at this point: a role of this behaviour document, or domain/role for one of a domain whose behaviour document this one uses. When the Action declares actors, it is one of them. When it declares none, this role can do it. Who fills the role is the organization's business."
     },
     "target": {
       "$ref": "#/$defs/party",

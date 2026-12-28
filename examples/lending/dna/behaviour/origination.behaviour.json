@@ -246,7 +246,8 @@
       "id": "withdraw",
       "entity": "application",
       "name": "Withdraw",
-      "description": "The borrower withdraws before funding.",
+      "description": "The borrower withdraws before funding. The loan officer records it when the borrower says so by phone.",
+      "actors": ["borrower", "loan-officer"],
       "input": [{ "name": "reason", "type": "string", "required": false }],
       "transition": { "from": ["received", "underwriting", "conditional", "clear-to-close"], "to": "withdrawn" }
     },

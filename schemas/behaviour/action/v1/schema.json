@@ -44,7 +44,7 @@
       "minItems": 1,
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/roleRef" },
-      "description": "The roles that can do the Action. Enforced: a principal who fills none of them is refused before any policy runs. Without actors, policies alone decide."
+      "description": "The roles that can do the Action. Enforced: a principal who fills none of them is refused before any policy runs. Without actors, the roles of the Operations that perform it can do it, and when there are none, nobody can. Everybody who acts fills a role: somebody without an account does too, such as a visitor."
     },
     "transition": {
       "type": "object",
