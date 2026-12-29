@@ -74,7 +74,7 @@
       "external": true,
       "input": [{ "name": "report", "type": "reference", "entity": "document" }],
       "output": [
-        { "name": "appraisedValue", "type": "number" },
+        { "name": "appraisedValue", "type": "number", "unit": { "attribute": "currency" } },
         {
           "name": "supportsValue",
           "type": "boolean",
@@ -103,9 +103,9 @@
       "actors": ["underwriter"],
       "description": "Approve the application outright.",
       "input": [
-        { "name": "creditScore", "type": "integer" },
-        { "name": "debtToIncome", "type": "number" },
-        { "name": "loanToValue", "type": "number" }
+        { "name": "creditScore", "type": "integer", "minimum": 300, "maximum": 850 },
+        { "name": "debtToIncome", "type": "number", "unit": "share" },
+        { "name": "loanToValue", "type": "number", "unit": "share" }
       ],
       "transition": { "from": ["underwriting"], "to": "clear-to-close" }
     },
@@ -116,9 +116,9 @@
       "actors": ["underwriter"],
       "description": "Approve the application once the listed conditions are cleared.",
       "input": [
-        { "name": "creditScore", "type": "integer" },
-        { "name": "debtToIncome", "type": "number" },
-        { "name": "loanToValue", "type": "number" },
+        { "name": "creditScore", "type": "integer", "minimum": 300, "maximum": 850 },
+        { "name": "debtToIncome", "type": "number", "unit": "share" },
+        { "name": "loanToValue", "type": "number", "unit": "share" },
         {
           "name": "conditions",
           "type": "string",
@@ -185,7 +185,7 @@
       "description": "Wire the loan amount. Only an application that is clear to close can fund.",
       "actors": ["funder"],
       "external": true,
-      "input": [{ "name": "amount", "type": "number" }],
+      "input": [{ "name": "amount", "type": "number", "unit": { "attribute": "currency" } }],
       "output": [
         { "name": "loan", "type": "reference", "entity": "loan" },
         {
@@ -224,7 +224,7 @@
       "entity": "payoff",
       "name": "Receive payoff",
       "description": "Record the servicer's payoff statement.",
-      "input": [{ "name": "amount", "type": "number" }, { "name": "goodThrough", "type": "datetime" }],
+      "input": [{ "name": "amount", "type": "number", "unit": { "attribute": "currency" } }, { "name": "goodThrough", "type": "datetime" }],
       "transition": { "from": ["requested"], "to": "received" }
     },
     {

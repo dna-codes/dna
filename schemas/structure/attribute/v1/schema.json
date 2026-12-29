@@ -3,7 +3,7 @@
   "$id": "https://dna.codes/schemas/structure/attribute/v1",
   "version": "v1",
   "title": "Attribute",
-  "description": "One fact an entity can hold. Money is two attributes, an amount and a currency, never one attribute with a unit folded in. A confidentiality tier is an enum. A deadline is a datetime. A state attribute names the states an entity can be in; movement between those states is behavior and is not part of this schema. A reference names the entity it points at. An enum lists its values.",
+  "description": "One fact an entity can hold. Money is two attributes, an amount and a currency, never one attribute with a unit folded in; the amount's unit names the currency attribute. A confidentiality tier is an enum. A deadline is a datetime. A state attribute names the states an entity can be in; movement between those states is behavior and is not part of this schema. A reference names the entity it points at. An enum lists its values.",
   "type": "object",
   "required": ["name", "type"],
   "additionalProperties": false,
@@ -82,6 +82,18 @@
       "type": "number",
       "description": "The greatest value, inclusive. Only on a number or an integer attribute."
     },
+    "unit": {
+      "oneOf": [
+        { "enum": ["acre", "bit", "byte", "celsius", "centimeter", "day", "degree", "fahrenheit", "fluid-ounce", "foot", "gallon", "gigabit", "gigabyte", "gram", "hectare", "hour", "inch", "kilobit", "kilobyte", "kilogram", "kilometer", "liter", "megabit", "megabyte", "meter", "microsecond", "mile", "mile-scandinavian", "milliliter", "millimeter", "millisecond", "minute", "month", "nanosecond", "ounce", "percent", "petabyte", "pound", "second", "stone", "terabit", "terabyte", "week", "yard", "year", "share"] },
+        {
+          "type": "object",
+          "required": ["attribute"],
+          "additionalProperties": false,
+          "properties": { "attribute": { "$ref": "#/$defs/fieldName" } }
+        }
+      ],
+      "description": "What the number counts, so that a page, a card and a text show it with its unit in the reader's language. A unit of ECMA-402's list, such as day or kilogram: 30 reads 30 days. share is a part of one: 0.31 reads 31%, and its minimum and maximum are in the stored value, such as 0 and 1. percent is a number that is already a percentage: 31 reads 31%. For money, { attribute } names the attribute of the same entity that holds the ISO 4217 code, a string or an enum: 530000 beside USD reads $530,000. On an Action's input or output it names another input or output of that Action, or an attribute of its entity. Money stays two attributes. Only on a number or an integer attribute."
+    },
     "sameAs": {
       "$ref": "#/$defs/fieldName",
       "description": "Only on an Action's input: another input of the same Action whose value this one must equal, such as a password typed twice. An entity's attribute never declares it."
@@ -112,7 +124,7 @@
       "then": { "properties": { "type": { "const": "string" } } }
     },
     {
-      "if": { "anyOf": [{ "required": ["minimum"] }, { "required": ["maximum"] }] },
+      "if": { "anyOf": [{ "required": ["minimum"] }, { "required": ["maximum"] }, { "required": ["unit"] }] },
       "then": { "properties": { "type": { "enum": ["number", "integer"] } } }
     }
   ],

@@ -35,7 +35,7 @@
       "external": true,
       "input": [
         { "name": "order", "type": "reference", "entity": "commerce/order" },
-        { "name": "amount", "type": "number" },
+        { "name": "amount", "type": "number", "unit": { "attribute": "currency" } },
         { "name": "currency", "type": "string" }
       ],
       "output": [{ "name": "approved", "type": "boolean" }]
@@ -47,7 +47,7 @@
       "description": "Collect the part of the authorized amount that one shipment carries. More shipments are to follow.",
       "external": true,
       "input": [
-        { "name": "amount", "type": "number" },
+        { "name": "amount", "type": "number", "unit": { "attribute": "currency" } },
         { "name": "shipment", "type": "reference", "entity": "fulfilment/shipment" }
       ],
       "transition": { "from": ["authorized", "partially-captured"], "to": "partially-captured" }
@@ -59,7 +59,7 @@
       "description": "Collect what the last shipment carries, and close the authorization.",
       "external": true,
       "input": [
-        { "name": "amount", "type": "number" },
+        { "name": "amount", "type": "number", "unit": { "attribute": "currency" } },
         { "name": "shipment", "type": "reference", "entity": "fulfilment/shipment" }
       ],
       "transition": { "from": ["authorized", "partially-captured"], "to": "captured" }
@@ -80,7 +80,7 @@
       "description": "Ask for part of a captured payment back.",
       "input": [
         { "name": "payment", "type": "reference", "entity": "payment" },
-        { "name": "amount", "type": "number" },
+        { "name": "amount", "type": "number", "unit": { "attribute": "currency" } },
         { "name": "reason", "type": "enum", "values": ["damaged", "wrong-item", "not-received", "changed-mind"] }
       ],
       "transition": { "to": "requested" }

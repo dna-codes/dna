@@ -115,7 +115,7 @@
       "input": [
         { "name": "finding", "type": "reference", "entity": "finding" },
         { "name": "document", "type": "reference", "entity": "document" },
-        { "name": "page", "type": "integer" }
+        { "name": "page", "type": "integer", "minimum": 1 }
       ]
     },
     {

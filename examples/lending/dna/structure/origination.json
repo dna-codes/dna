@@ -10,7 +10,7 @@
       "name": "Application",
       "description": "A request for a loan. Money is an amount plus a currency. The borrower and the home are references into other vocabularies.",
       "attributes": [
-        { "name": "amount", "type": "number", "key": true, "description": "The amount requested." },
+        { "name": "amount", "type": "number", "unit": { "attribute": "currency" }, "key": true, "description": "The amount requested." },
         { "name": "currency", "type": "string", "description": "The currency of amount." },
         {
           "name": "status",
@@ -55,20 +55,23 @@
         {
           "name": "debtToIncome",
           "type": "number",
+          "unit": "share",
           "required": false,
-          "description": "Monthly debt over monthly income, as a ratio such as 0.38."
+          "description": "Monthly debt over monthly income."
         },
         {
           "name": "appraisedValue",
           "type": "number",
+          "unit": { "attribute": "currency" },
           "required": false,
           "description": "The home's value from the appraisal, in currency."
         },
         {
           "name": "loanToValue",
           "type": "number",
+          "unit": "share",
           "required": false,
-          "description": "Amount over appraised value, as a ratio such as 0.8."
+          "description": "Amount over appraised value."
         },
         {
           "name": "existingLoan",
@@ -135,7 +138,7 @@
       "name": "Loan",
       "description": "The loan that exists once an application is funded.",
       "attributes": [
-        { "name": "amount", "type": "number", "key": true },
+        { "name": "amount", "type": "number", "unit": { "attribute": "currency" }, "key": true },
         { "name": "currency", "type": "string" },
         { "name": "status", "type": "state", "states": ["active", "repaid", "defaulted"], "initial": "active" },
         { "name": "application", "type": "reference", "entity": "application" },
@@ -147,7 +150,7 @@
       "name": "Payoff",
       "description": "A payoff is an entity because the connection between a refinance application and the loan it retires carries an amount and a date. The refinanced-by edge says which loan; it cannot hold how much was paid to close it.",
       "attributes": [
-        { "name": "amount", "type": "number", "key": true, "description": "The amount that retires the existing loan." },
+        { "name": "amount", "type": "number", "unit": { "attribute": "currency" }, "key": true, "description": "The amount that retires the existing loan." },
         { "name": "currency", "type": "string", "description": "The currency of amount." },
         {
           "name": "goodThrough",
