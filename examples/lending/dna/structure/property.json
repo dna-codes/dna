@@ -3,6 +3,7 @@
   "id": "property",
   "name": "Property",
   "description": "The home that can secure a loan. A separate vocabulary from the parties and from the application.",
+  "parent": "origination",
   "entities": [
     {
       "id": "home",

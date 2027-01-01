@@ -3,6 +3,7 @@
   "id": "fulfilment",
   "name": "Fulfilment",
   "description": "Getting an order to the shopper. An order may leave in more than one shipment, and a shipment line says how much of which order line each one carries. The promise date is a datetime on the shipment.",
+  "parent": "commerce",
   "uses": ["parties", "commerce"],
   "entities": [
     {

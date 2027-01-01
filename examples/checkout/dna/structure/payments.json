@@ -3,6 +3,7 @@
   "id": "payments",
   "name": "Payments",
   "description": "Money taken for an order. The processor is an organization in the parties vocabulary, not a domain of its own. A payment is captured shipment by shipment, and returned in refunds of their own.",
+  "parent": "commerce",
   "uses": ["parties", "commerce", "fulfilment"],
   "entities": [
     {

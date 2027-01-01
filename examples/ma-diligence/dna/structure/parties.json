@@ -3,6 +3,7 @@
   "id": "parties",
   "name": "Parties",
   "description": "Who is in a deal. Buyer, target, and each advisor are instances of one organization. They share this vocabulary. They are not separate domains, and a second advisor is a fourth instance, not a new kind.",
+  "parent": "diligence",
   "entities": [
     {
       "id": "organization",

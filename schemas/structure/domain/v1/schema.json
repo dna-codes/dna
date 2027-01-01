@@ -19,6 +19,10 @@
     },
     "name": { "$ref": "#/$defs/name" },
     "description": { "$ref": "#/$defs/text" },
+    "parent": {
+      "$ref": "#/$defs/id",
+      "description": "The domain this one is a part of, by its id, such as orders for returns. Parts nest to any depth, and never in a loop. It says where a subject belongs, and nothing else: an address is domain/entity whatever the parent is, so a domain can move and no reference changes. A part does not see its parent's entities. To refer to them, name the parent in uses."
+    },
     "uses": {
       "type": "array",
       "uniqueItems": true,
